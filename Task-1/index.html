@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="Task 01 — Responsive, accessible service booking pages built from synthetic practice data. Swynex Web Development Internship." />
+  <title>Task 01 · Responsive Service Booking Pages (Synthetic Demo)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#catalog">Skip to service catalog</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <p class="brand">Swynex <span>Web Dev Internship · Task 01</span></p>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="#catalog">Catalog</a></li>
+          <li><a href="#data">Data</a></li>
+          <li><a href="#validation">Validation</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= Hero ================= -->
+    <section class="hero" aria-labelledby="page-title">
+      <div class="container">
+        <p class="badge">Synthetic practice data — not a real service</p>
+        <h1 id="page-title">Responsive Service Booking Pages</h1>
+        <p class="lead">
+          An accessible, responsive catalogue built from the 24 supplied practice records.
+          Search, filter, sort, and open the demo booking dialog. All prices, names, and
+          identifiers are fictional practice values from <code>practice-data.xlsx</code>.
+        </p>
+        <ul class="hero-stats" aria-label="Data load status">
+          <li class="chip" id="stat-records">Loading records…</li>
+          <li class="chip" id="stat-crosscheck">Cross-check pending…</li>
+          <li class="chip" id="stat-rules">Dictionary rules pending…</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= Catalog ================= -->
+    <section id="catalog" class="section" aria-labelledby="catalog-title">
+      <div class="container">
+        <h2 id="catalog-title">Service catalog</h2>
+
+        <form class="toolbar" id="filter-form" role="search" aria-label="Search and filter services">
+          <div class="field field-search">
+            <label for="q">Search</label>
+            <input type="search" id="q" name="q" placeholder="Name or service ID…" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="filter-name">Name</label>
+            <select id="filter-name" name="filter-name">
+              <option value="all">All names</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-slot">Slot</label>
+            <select id="filter-slot" name="filter-slot">
+              <option value="all">All slots</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sort-by">Sort by</label>
+            <select id="sort-by" name="sort-by">
+              <option value="id-asc">Service ID (A→Z)</option>
+              <option value="duration-asc">Duration (short → long)</option>
+              <option value="duration-desc">Duration (long → short)</option>
+              <option value="price-asc">Price (low → high)</option>
+              <option value="price-desc">Price (high → low)</option>
+            </select>
+          </div>
+          <div class="field field-btn">
+            <button type="reset" class="btn" id="reset-filters">Reset</button>
+          </div>
+        </form>
+
+        <p class="result-line">
+          <span id="result-count" role="status" aria-live="polite">Loading…</span>
+        </p>
+        <p class="note">
+          Prices are displayed in ₹ as a presentation assumption only — the source dataset
+          does not specify a currency. Raw values are unchanged.
+        </p>
+
+        <ul id="service-grid" class="service-grid" aria-label="Services"></ul>
+        <p id="empty-state" class="empty-state" hidden>
+          No services match your search or filters. Try a different term or press Reset.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= Data ================= -->
+    <section id="data" class="section section-alt" aria-labelledby="data-title">
+      <div class="container">
+        <h2 id="data-title">Data sources &amp; dictionary</h2>
+        <p>
+          Every supplied input file is used by this page. Outputs are generated from the
+          inputs without altering original values; missing values are never silently filled.
+        </p>
+
+        <div class="two-col">
+          <div>
+            <h3>Input files → where they are used</h3>
+            <ul class="source-list">
+              <li><strong>practice-data.xlsx</strong> — primary dataset; embedded verbatim in
+                <code>app.js</code> as <code>PRACTICE_DATA</code> and rendered in the catalog.</li>
+              <li><strong>mock-input.json</strong> — embedded as <code>MOCK_INPUT</code>;
+                cross-checked against the practice data at runtime (see “Input integrity”).</li>
+              <li><strong>data-dictionary.xlsx</strong> — field names, examples and units;
+                drives the dictionary table below and the runtime validation rules.</li>
+              <li><strong>validation-template.xlsx</strong> — test structure (T01–T03);
+                reproduced in the Validation lab, exportable as CSV with the same columns.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Dataset statistics (computed at runtime)</h3>
+            <ul id="dataset-stats" class="stats" aria-label="Dataset statistics"></ul>
+            <h3>Input integrity</h3>
+            <p id="integrity-status" class="status-line" role="status">Checking inputs…</p>
+          </div>
+        </div>
+
+        <h3 id="dict-caption">Data dictionary (from data-dictionary.xlsx)</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dict-caption">
+          <table class="data-table" id="dictionary-table">
+            <thead>
+              <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Example</th>
+                <th scope="col">Meaning / unit</th>
+                <th scope="col">Validation rule enforced in app</th>
+              </tr>
+            </thead>
+            <tbody id="dictionary-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Validation ================= -->
+    <section id="validation" class="section" aria-labelledby="validation-title">
+      <div class="container">
+        <h2 id="validation-title">Validation lab</h2>
+        <p>
+          The three required cases — normal input, missing/empty input, and constraint
+          violation — plus a full-dataset check, following <code>validation-template.xlsx</code>.
+          Each case runs the same <code>validateRecord()</code> logic that guards the catalog.
+          Results are logged to the browser console and can be exported as CSV with the
+          template's columns (<code>test_id, test_case, expected, observed, pass_fail, evidence</code>).
+        </p>
+
+        <div class="toolbar toolbar-actions">
+          <button type="button" class="btn primary" id="run-validations">Run all cases</button>
+          <button type="button" class="btn" id="export-csv" disabled>Export evidence (CSV)</button>
+        </div>
+
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Validation results">
+          <table class="data-table" id="validation-table">
+            <thead>
+              <tr>
+                <th scope="col">test_id</th>
+                <th scope="col">test_case</th>
+                <th scope="col">expected</th>
+                <th scope="col">observed</th>
+                <th scope="col">pass/fail</th>
+                <th scope="col">evidence</th>
+              </tr>
+            </thead>
+            <tbody id="validation-body">
+              <tr><td colspan="6">Not run yet — press “Run all cases”.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>Disclaimer:</strong> fictional practice project for the Swynex Web Development
+        Internship (Task 01). All names, IDs, prices and slots are synthetic. The booking dialog
+        is a front-end demonstration only — it creates no real appointment, and nothing entered
+        is transmitted or stored. No backend, payments, or real customer data are involved.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ================= Booking dialog (demo) ================= -->
+  <dialog id="booking-dialog" aria-labelledby="booking-dialog-title">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <h2 id="booking-dialog-title">Book service (demo)</h2>
+        <button type="button" class="icon-btn" id="dialog-close" aria-label="Close dialog"><span aria-hidden="true">✕</span></button>
+      </header>
+
+      <p class="dialog-service">
+        <strong id="dlg-name"></strong>
+        <span class="chip" id="dlg-id"></span>
+      </p>
+      <dl class="dialog-meta">
+        <div><dt>Duration</dt><dd id="dlg-duration"></dd></div>
+        <div><dt>Price</dt><dd id="dlg-price"></dd></div>
+        <div><dt>Available slot</dt><dd id="dlg-slot"></dd></div>
+      </dl>
+
+      <form id="booking-form" novalidate>
+        <div class="field">
+          <label for="bk-name">Full name</label>
+          <input type="text" id="bk-name" name="name" required aria-describedby="bk-name-err" />
+          <p class="error" id="bk-name-err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="bk-email">Email</label>
+          <input type="email" id="bk-email" name="email" required aria-describedby="bk-email-err" />
+          <p class="error" id="bk-email-err" hidden></p>
+        </div>
+        <p class="disclaimer">
+          Demo only: this form does not create a real appointment, and nothing you type is
+          sent anywhere or stored.
+        </p>
+        <div class="dialog-actions">
+          <button type="submit" class="btn primary">Confirm (demo)</button>
+          <button type="button" class="btn" id="dialog-cancel">Cancel</button>
+        </div>
+      </form>
+
+      <div id="booking-success" hidden>
+        <p class="success-title">✅ Demo confirmation</p>
+        <p id="success-text" role="status"></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="success-close">Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
